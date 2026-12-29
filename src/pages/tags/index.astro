@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const posts = await getCollection('blog');
+const items = [...new Set(posts.flatMap((p) => p.data.tags))];
+const count = (t: string) => posts.filter((p) => p.data.tags.includes(t)).length;
+---
+<Base title="标签"><div class="board"><div class="board-title"><span>🏷️ 标签 · 种子袋</span><span>🍓</span></div><div class="board-body flex gap-3 flex-wrap">{items.map((t) => <a class="tag-chip" href={`/tags/${t}`}>#{t} · {count(t)}</a>)}</div></div></Base>

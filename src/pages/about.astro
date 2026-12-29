@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+---
+<Base title="关于"><div class="space-y-5">
+<div class="board"><div class="board-title"><span class="flex items-center gap-2"><PixelIcon name="wheat" size={20}/> 关于我</span><span>🌻</span></div>
+<div class="board-body leading-relaxed space-y-3">
+<p>示例实例：「C Ji 的方块农场」博客，星露谷田地与方块世界融合。8/16-bit 像素质感（阶梯边框、硬阴影、代码绘制的像素装饰）揉进现代排版：正文无衬线、大行高、米白底，怀旧但好读。草方块、泥土、石头、木板纹理与工作台、熔炉、箱子、附魔台全部 CSS/SVG 代码绘制，不使用官方素材。</p>
+<p>玩法很简单：<strong>文章是田</strong>，首页是世界地图，沿虚线小路一块块读；读完一块点亮通关星星、收获 1 颗星之果实，还能解锁成就徽章。田底下有矿洞：敲石挖矿掉煤炭、铁、金、红石和钻石，工作台上能合成火把与镐子，底部物品栏快捷栏按数字键 1-9 切换，经验条随阅读和挖矿上涨。进度保存在本机浏览器。</p>
+<p>种田、挖矿、摄影、写代码。春天种草莓，夏天收蓝莓，秋天抱南瓜，冬天在祝尼魔小屋旁烤火，夜里靠火把和灯笼照亮矿洞口。</p>
+<p class="flex gap-3 items-center flex-wrap"><PixelIcon name="strawberry" size={30}/><PixelIcon name="pumpkin" size={30}/><PixelIcon name="grassblock" size={30}/><PixelIcon name="pickaxe" size={30}/><PixelIcon name="diamond" size={30}/><PixelIcon name="redstone" size={30}/><PixelIcon name="stardrop" size={30}/></p>
+</div></div>
+<div class="npc-dialog"><div class="npc-face">🧑‍🌾</div><div><p class="npc-name">农场主</p><p class="text-sm mt-1 leading-relaxed">欢迎来到方块农场。文章是田，标签是种子袋，归档是箱子，矿洞在田底下。慢慢逛，记得带火把，天黑前回家睡觉。</p><p class="text-xs muted mt-1">▼ 按任意键继续</p></div></div>
+</div></Base>

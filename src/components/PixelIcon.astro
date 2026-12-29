@@ -1,0 +1,305 @@
+---
+// 代码绘制的像素装饰：字符画 → SVG 矩形（shape-rendering:crispEdges），无生图、无官方素材。
+interface IconDef { palette: Record<string, string>; rows: string[] }
+const ICONS: Record<string, IconDef> = {
+  sprout: {
+    palette: { G: '#3fae2a', g: '#57d63e', S: '#1e6b14' },
+    rows: [
+      '..gg..gg..',
+      '.gGGggGGg.',
+      '.GGGGGGGG.',
+      '..GGSSGG..',
+      '....SS....',
+      '....SS....',
+      '...SSSS...',
+      '..SSSSSS..',
+    ],
+  },
+  stardrop: {
+    palette: { P: '#7c4dff', p: '#b388ff', W: '#ffffff' },
+    rows: [
+      '....PP....',
+      '...PpPP...',
+      '...PPPP...',
+      '.PPPPPPPP.',
+      '..PPWPPP..',
+      '...PPPP...',
+      '..PPPPPP..',
+      '.PP....PP.',
+      'PP......PP',
+    ],
+  },
+  strawberry: {
+    palette: { G: '#3fae2a', R: '#e63b4e', r: '#b81f36', W: '#fff3cf' },
+    rows: [
+      '..G.GG.G..',
+      '.GGGGGGGG.',
+      '.RRRRRRRR.',
+      'RRWRRRWRRR',
+      'RRRRRRRRrR',
+      '.RWRRRWRr.',
+      '.RRRRRRr..',
+      '..RWRRr...',
+      '...RRr....',
+      '....r.....',
+    ],
+  },
+  star: {
+    palette: { Y: '#ffb800', y: '#ffd23e', O: '#b87700' },
+    rows: [
+      '....YY....',
+      '...YyyY...',
+      '...YyyY...',
+      'YYYYyyYYYY',
+      '.YYYYYYYY.',
+      '..YYYYYY..',
+      '..YYOOYY..',
+      '.YY....YY.',
+      'YY......YY',
+    ],
+  },
+  sun: {
+    palette: { Y: '#ffb800', y: '#ffd23e' },
+    rows: [
+      'Y...YY...Y',
+      '.Y.YYYY.Y.',
+      '..YyyyyY..',
+      '.YyyyyyyY.',
+      'YYyyyyyyYY',
+      'YYyyyyyyYY',
+      '.YyyyyyyY.',
+      '..YyyyyY..',
+      '.Y.YYYY.Y.',
+      'Y...YY...Y',
+    ],
+  },
+  drop: {
+    palette: { B: '#19a7e8', b: '#4fc3ff', W: '#ffffff' },
+    rows: [
+      '....BB....',
+      '....BB....',
+      '...BBBB...',
+      '...BbbB...',
+      '..BBbbBB..',
+      '..BbbWBB..',
+      '.BBbbbBBB.',
+      '.BBBBBBBB.',
+      '..BBBBBB..',
+    ],
+  },
+  pumpkin: {
+    palette: { O: '#e07b2a', o: '#f59b3c', G: '#3fae2a', D: '#9c4d12' },
+    rows: [
+      '....GG....',
+      '...GG.....',
+      '..OOOOOO..',
+      '.OoOOOOoO.',
+      'OOoOOOOoOO',
+      'OOoOOOOoOO',
+      'OOoOOOOoOO',
+      '.OoOOOOoO.',
+      '..OOOOOO..',
+    ],
+  },
+  wheat: {
+    palette: { Y: '#ffb800', y: '#ffd23e', S: '#b87700' },
+    rows: [
+      '....YY....',
+      '...YyyY...',
+      '..YyYYyY..',
+      '..Y.YY.Y..',
+      '.Yy.YY.yY.',
+      '.Y..YY..Y.',
+      '....SS....',
+      '....SS....',
+      '...SSSS...',
+    ],
+  },
+  // ---- 方块世界语汇（同为代码字符画，无官方素材） ----
+  diamond: {
+    palette: { D: '#3ee6d8', d: '#17a89b', W: '#ffffff' },
+    rows: [
+      '.DDDDDDDD.',
+      'DWDDDDDDdD',
+      'DDDDDDDDDD',
+      '.DDDDDDdD.',
+      '..DDDDdD..',
+      '...DDdD...',
+      '....DD....',
+    ],
+  },
+  redstone: {
+    palette: { R: '#ff2a1e', r: '#b30f08' },
+    rows: [
+      '....RR....',
+      '..R.RR.R..',
+      '.RRRRRRRR.',
+      'RRrRRRRrRR',
+      '.RRRRRRRR.',
+      '..rRRRRr..',
+    ],
+  },
+  torch: {
+    palette: { Y: '#ffd23e', O: '#ff8a1e', S: '#8a5a2b' },
+    rows: [
+      '...YY.....',
+      '..YOOY....',
+      '..OOOO....',
+      '...SS.....',
+      '...SS.....',
+      '...SS.....',
+      '...SS.....',
+    ],
+  },
+  lantern: {
+    palette: { K: '#3a2c18', Y: '#ffb800', W: '#fff3cf' },
+    rows: [
+      '...KKKK...',
+      '..KYYYYK..',
+      '..KYWWYK..',
+      '..KYYYYK..',
+      '..KYWWYK..',
+      '...KKKK...',
+    ],
+  },
+  pickaxe: {
+    palette: { I: '#c9ced6', i: '#8a97a5', S: '#8a5a2b' },
+    rows: [
+      '..IIIIII..',
+      '.IIiiiiII.',
+      'Ii..SS..iI',
+      '....SS....',
+      '...SS.....',
+      '...SS.....',
+      '..SS......',
+    ],
+  },
+  dpickaxe: {
+    palette: { I: '#3ee6d8', i: '#17a89b', S: '#8a5a2b' },
+    rows: [
+      '..IIIIII..',
+      '.IIiiiiII.',
+      'Ii..SS..iI',
+      '....SS....',
+      '...SS.....',
+      '...SS.....',
+      '..SS......',
+    ],
+  },
+  chest: {
+    palette: { B: '#b07a3f', b: '#6e451f', Y: '#ffd23e' },
+    rows: [
+      'BBBBBBBBBB',
+      'BbbbbbbbbB',
+      'BBBBYYBBBB',
+      'BBBBYYBBBB',
+      'BbbbbbbbbB',
+      'BBBBBBBBBB',
+    ],
+  },
+  crafting: {
+    palette: { P: '#c98d4b', D: '#6e451f' },
+    rows: [
+      'DDDDDDDDDD',
+      'DPPDPPDPPD',
+      'DPPDPPDPPD',
+      'DDDDDDDDDD',
+      'DPPDPPDPPD',
+      'DPPDPPDPPD',
+      'DDDDDDDDDD',
+    ],
+  },
+  furnace: {
+    palette: { S: '#7d7d7d', s: '#5c5c5c', K: '#1d1d1d', F: '#ff8a1e', Y: '#ffd23e' },
+    rows: [
+      'SSSSSSSSSS',
+      'SssssssssS',
+      'SSKKKKKKSS',
+      'SSKFYYFKSS',
+      'SSKFFFFKSS',
+      'SssssssssS',
+      'SSSSSSSSSS',
+    ],
+  },
+  grassblock: {
+    palette: { G: '#57d63e', g: '#3fae2a', D: '#8a5a33', d: '#65452c' },
+    rows: [
+      'GGGGGGGGGG',
+      'GGgGGgGGgG',
+      'gDDgDDgDDg',
+      'DDDDDDDDDD',
+      'DDdDDdDDdD',
+      'DDDDDDDDDD',
+      'DdDDdDDdDD',
+    ],
+  },
+  stone: {
+    palette: { S: '#7d7d7d', s: '#666666', l: '#9a9a9a' },
+    rows: [
+      'SSlSSsSSlS',
+      'SSSSSSSSSS',
+      'SsSSlSSsSS',
+      'SSSSSSSSSS',
+      'SSsSSSSlSS',
+      'SSSSsSSSSS',
+    ],
+  },
+  coal: {
+    palette: { K: '#2b2b2b', g: '#555555' },
+    rows: [
+      '..KKKK....',
+      '.KKgKKK...',
+      'KKKKKKKK..',
+      '.KKKKgK...',
+      '..KKKK....',
+    ],
+  },
+  iron: {
+    palette: { I: '#e8e2d8', i: '#b8b0a2' },
+    rows: [
+      '..IIIIII..',
+      '.IIiiiiII.',
+      'IIIIIIIIII',
+    ],
+  },
+  gold: {
+    palette: { I: '#ffd23e', i: '#e0a800' },
+    rows: [
+      '..IIIIII..',
+      '.IIiiiiII.',
+      'IIIIIIIIII',
+    ],
+  },
+  book: {
+    palette: { R: '#7c4dff', W: '#fff8e7', K: '#3a2c18' },
+    rows: [
+      '.RRRRRRR..',
+      'RWWWWWWWR.',
+      'RWWK.KWWR.',
+      'RWWWWWWWR.',
+      'RWWK.KWWR.',
+      '.RRRRRRR..',
+    ],
+  },
+};
+const { name = 'sprout', size = 28, label } = Astro.props;
+const icon = ICONS[name] ?? ICONS.sprout;
+const h = icon.rows.length;
+const w = Math.max(...icon.rows.map((r) => r.length));
+// 同行同色合并为一条矩形，减少 DOM 节点
+const rects: { x: number; y: number; w: number; fill: string }[] = [];
+icon.rows.forEach((row, y) => {
+  let x = 0;
+  while (x < row.length) {
+    const ch = row[x];
+    if (ch === '.' || !icon.palette[ch]) { x++; continue; }
+    let end = x;
+    while (end < row.length && row[end] === ch) end++;
+    rects.push({ x, y, w: end - x, fill: icon.palette[ch] });
+    x = end;
+  }
+});
+---
+<svg class="pixel-icon" width={size} height={Math.round(size * h / w)} viewBox={`0 0 ${w} ${h}`} shape-rendering="crispEdges" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  {rects.map((r) => <rect x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} />)}
+</svg>

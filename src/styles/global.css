@@ -1,0 +1,560 @@
+@import "tailwindcss";
+/* 像素农场：8/16-bit 像素质感 × 现代排版。
+   像素阶梯边框/硬阴影 + 代码绘制像素装饰（SVG/CSS，无生图、无官方素材）；
+   高饱和主色只作强调，正文米白底 + 现代无衬线，保证好读。 */
+:root{
+  /* 高饱和主色（星露谷语汇） */
+  --grass:#3fae2a; --grass-bright:#57d63e; --grass-dark:#1e6b14;
+  --sky:#19a7e8; --sky-bright:#4fc3ff; --sky-dark:#0b6396;
+  --sun:#ffb800; --sun-bright:#ffd23e; --gold-text:#7a5200;
+  --berry:#e63b4e; --berry-dark:#b81f36;
+  --stardrop:#7c4dff; --iridium:#b388ff;
+  /* 木与土 */
+  --wood:#8a5a2b; --wood-dark:#4a2c10; --wood-light:#d9a05b;
+  --soil:#7a4a21; --soil-dark:#54300f;
+  /* 正文区：柔和米白 */
+  --paper:#fff8e7; --paper-2:#fffdf4; --ink:#2b2118; --muted:#5c4a33;
+  --line:#4a2c10;
+  --spring:#7ac74f; --summer:#2e9e5b; --autumn:#e07b2a; --winter:#7fc7e8;
+  /* 像素字体只给标题/标签/HUD；正文现代无衬线。不依赖外网字体：本地有 Zpix 则用，没有走回退链 */
+  --font-pixel:"Zpix","Fusion Pixel 12px Proportional zh_hans","Press Start 2P","PingFang SC","Microsoft YaHei",monospace;
+  --font-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
+}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip}
+body{
+  font-family:var(--font-body); font-size:16px; line-height:1.75; color:var(--ink);
+  min-height:100vh;
+  background:
+    /* 像素棋盘抖动纹理（8px 格，极淡） */
+    repeating-conic-gradient(rgba(255,255,255,.10) 0% 25%, rgba(255,255,255,0) 0% 50%) 0 0/16px 16px,
+    linear-gradient(var(--sky-bright),#bdeaff 38%,#d8f6c8 72%,var(--grass-bright));
+  background-attachment:fixed;
+}
+html.dark body{
+  color:#f5ecd7;
+  background:
+    repeating-conic-gradient(rgba(255,255,255,.05) 0% 25%, rgba(255,255,255,0) 0% 50%) 0 0/16px 16px,
+    linear-gradient(#0d1530,#16264a 52%,#17351d);
+  background-attachment:fixed;
+}
+::selection{background:var(--sun-bright);color:#2b2118}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+html.dark :focus-visible{outline-color:var(--sky-bright)}
+
+/* ---------- 像素字体与标签 ---------- */
+.font-pixel{font-family:var(--font-pixel);letter-spacing:.04em}
+.tag-chip{
+  display:inline-block;font-family:var(--font-pixel);letter-spacing:.03em;font-size:.8rem;
+  background:var(--paper-2);color:var(--grass-dark);
+  border:2px solid var(--line);padding:.05rem .5rem;
+  box-shadow:3px 3px 0 rgba(74,44,16,.85);
+}
+.tag-chip:hover{background:var(--sun-bright);color:#2b2118}
+.tag-chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(74,44,16,.85)}
+html.dark .tag-chip{background:#24301f;color:#a5e88f;border-color:#0c0f08;box-shadow:3px 3px 0 rgba(0,0,0,.7)}
+html.dark .tag-chip:hover{background:var(--sun);color:#2b2118}
+.level-chip{
+  display:inline-block;font-family:var(--font-pixel);font-size:.78rem;letter-spacing:.05em;
+  background:var(--grass-dark);color:#fff;border:2px solid var(--line);
+  box-shadow:3px 3px 0 rgba(74,44,16,.85),inset 0 0 0 2px var(--grass-bright);
+  padding:.05rem .5rem;
+  text-shadow:1px 1px 0 rgba(0,0,0,.45);
+}
+.level-chip.sky{background:var(--sky-dark)}
+.level-chip.berry{background:var(--berry-dark)}
+.level-chip.sun{background:var(--sun);color:#2b2118;text-shadow:none}
+
+/* ---------- 告示牌卡片：像素阶梯边框 + 硬阴影 ---------- */
+.board{
+  background:var(--paper);border:3px solid var(--line);border-radius:0;
+  box-shadow:
+    inset 0 0 0 3px var(--wood-light),
+    inset 0 0 0 6px var(--paper),
+    5px 5px 0 rgba(74,44,16,.9),
+    10px 10px 0 rgba(74,44,16,.28);
+  overflow:hidden;
+}
+.board-title{
+  font-family:var(--font-pixel);letter-spacing:.04em;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 3px,transparent 3px 26px),
+    linear-gradient(90deg,#7d4f1e,#8a5a2b);
+  color:#fff7e0;padding:.55rem .9rem;font-weight:800;
+  display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;
+  border-bottom:3px solid var(--line);text-shadow:2px 2px 0 rgba(74,44,16,.9);
+}
+.board-body{background:linear-gradient(var(--paper-2),var(--paper));padding:1.15rem 1.25rem}
+html.dark .board{background:#1f2a1c;border-color:#0c0f08;box-shadow:inset 0 0 0 3px #6e4a24,inset 0 0 0 6px #1f2a1c,5px 5px 0 rgba(0,0,0,.85),10px 10px 0 rgba(0,0,0,.35)}
+html.dark .board-body{background:linear-gradient(#24301f,#1d281a)}
+html.dark .board-title{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 3px,transparent 3px 26px),linear-gradient(90deg,#6e4a24,#7d5527)}
+
+/* ---------- 按钮 / 木牌导航 ---------- */
+.btn-wood{
+  display:inline-block;font-family:var(--font-pixel);letter-spacing:.03em;
+  background:linear-gradient(#c98d4b,#a56f36);color:#fff7e0;
+  border:2px solid var(--line);border-radius:0;padding:.3rem .8rem;cursor:pointer;
+  font-weight:700;text-shadow:1px 1px 0 rgba(74,44,16,.9);
+  box-shadow:4px 4px 0 rgba(74,44,16,.9);
+}
+.btn-wood:hover{filter:brightness(1.09)}
+.btn-wood:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(74,44,16,.9)}
+.sign-nav{
+  display:inline-block;font-family:var(--font-pixel);letter-spacing:.03em;
+  background:repeating-linear-gradient(0deg,#c98d4b 0 18px,#b07a3f 18px 21px);
+  color:#fff7e0;border:2px solid var(--line);border-radius:0;padding:.35rem .8rem;
+  font-weight:800;cursor:pointer;text-shadow:1px 1px 0 rgba(74,44,16,.9);
+  box-shadow:4px 4px 0 rgba(74,44,16,.9),inset 0 0 0 2px rgba(255,247,224,.35);
+}
+.sign-nav:hover{filter:brightness(1.1)}
+.sign-nav:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(74,44,16,.9)}
+.sign{
+  background:repeating-linear-gradient(0deg,#b07a3f 0 26px,#a56f36 26px 29px);
+  color:#fff7e0;border:3px solid var(--line);border-radius:0;
+  box-shadow:inset 0 0 0 3px var(--wood-light),6px 6px 0 rgba(74,44,16,.9),12px 12px 0 rgba(74,44,16,.25);
+}
+.parchment-input{
+  background:var(--paper-2);color:var(--ink);border:3px solid var(--line);border-radius:0;
+  box-shadow:inset 3px 3px 0 rgba(138,90,43,.25),4px 4px 0 rgba(74,44,16,.85);
+  font-family:var(--font-body);font-size:16px;
+}
+html.dark .parchment-input{background:#141d12;color:#f5ecd7;border-color:#0c0f08}
+
+/* ---------- HUD ---------- */
+.hud{
+  display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem;
+  font-family:var(--font-pixel);letter-spacing:.03em;font-weight:800;color:var(--ink);
+  background:rgba(255,248,231,.96);border:3px solid var(--line);border-radius:0;
+  box-shadow:inset 0 0 0 3px var(--wood-light),5px 5px 0 rgba(74,44,16,.9);
+  padding:.5rem .9rem;
+}
+html.dark .hud{background:rgba(31,42,28,.97);color:#f5ecd7;border-color:#0c0f08;box-shadow:inset 0 0 0 3px #6e4a24,5px 5px 0 rgba(0,0,0,.85)}
+.hud .gold{color:var(--gold-text)}
+html.dark .hud .gold{color:var(--sun-bright)}
+.hud .hud-berry{color:var(--berry-dark)}
+html.dark .hud .hud-berry{color:#ff8b99}
+.energy{width:110px;height:16px;background:#2b2118;border:2px solid var(--line);border-radius:0;overflow:hidden;display:inline-block;vertical-align:middle;box-shadow:3px 3px 0 rgba(74,44,16,.6)}
+.energy>i{display:block;height:100%;width:100%;
+  background:repeating-linear-gradient(90deg,var(--grass-bright) 0 10px,var(--grass) 10px 12px);
+  transition:width .35s steps(8)}
+.season-dots i{display:inline-block;width:13px;height:13px;border:2px solid var(--line);margin-right:3px;vertical-align:middle;box-shadow:2px 2px 0 rgba(74,44,16,.6)}
+
+/* ---------- 世界地图：田地关卡节点 + 虚线路径 ---------- */
+.world-map{position:relative;list-style:none;margin:0;padding:0}
+.world-map::before{ /* 纵贯的虚线小路 */
+  content:"";position:absolute;top:14px;bottom:14px;left:27px;width:0;
+  border-left:5px dashed rgba(255,248,231,.95);
+  filter:drop-shadow(2px 2px 0 rgba(74,44,16,.75));
+}
+html.dark .world-map::before{border-left-color:rgba(255,210,62,.85)}
+.level{position:relative;padding-left:76px;margin-bottom:1.9rem}
+.level:last-child{margin-bottom:.4rem}
+.level-node{
+  position:absolute;left:4px;top:22px;width:50px;height:50px;z-index:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
+  background:linear-gradient(#ffe9b8,#f7d98a);color:#4a2c10;
+  border:3px solid var(--line);
+  box-shadow:4px 4px 0 rgba(74,44,16,.9),inset 0 0 0 3px #fff3cf;
+  font-family:var(--font-pixel);
+}
+.level-node .level-num{font-size:1.05rem;font-weight:900}
+.level-node .level-star{font-size:.72rem;color:#b9a888;letter-spacing:1px}
+.level::after{ /* 节点到卡片的虚线支路 */
+  content:"";position:absolute;left:54px;top:44px;width:22px;
+  border-top:5px dashed rgba(255,248,231,.95);
+  filter:drop-shadow(2px 2px 0 rgba(74,44,16,.75));
+}
+html.dark .level::after{border-top-color:rgba(255,210,62,.85)}
+.level-card{transition:transform .15s steps(3)}
+.level-card:hover{transform:translate(-2px,-2px)}
+/* 已读 = 通关：节点变绿、星星点亮、卡片标题旁徽标显形 */
+.level.is-read .level-node{background:linear-gradient(var(--grass-bright),var(--grass));color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.level.is-read .level-node .level-star{color:var(--sun-bright)}
+.read-badge{display:none}
+.is-read .read-badge{display:inline-block}
+@media (min-width:768px){
+  .level:nth-child(even){padding-left:118px}
+  .level:nth-child(even)::after{width:64px}
+}
+@media (max-width:480px){
+  .world-map::before{left:19px}
+  .level{padding-left:56px}
+  .level-node{left:0;width:42px;height:42px;top:18px}
+  .level::after{left:42px;width:14px;top:36px}
+}
+
+/* ---------- 收集进度：像素格 ---------- */
+.seg-bar{display:flex;gap:4px;flex-wrap:wrap}
+.seg-bar>i{
+  width:26px;height:20px;background:rgba(74,44,16,.14);
+  border:2px solid var(--line);box-shadow:2px 2px 0 rgba(74,44,16,.55);
+}
+.seg-bar>i.on{background:linear-gradient(var(--sun-bright),var(--sun))}
+html.dark .seg-bar>i{background:rgba(255,255,255,.08);border-color:#0c0f08}
+html.dark .seg-bar>i.on{background:linear-gradient(var(--sun-bright),var(--sun))}
+
+/* ---------- 阅读进度：关卡进度像素格（文章页顶部） ---------- */
+.read-progress{
+  position:fixed;inset:0 0 auto 0;z-index:50;
+  display:flex;gap:3px;padding:5px 8px;
+  background:rgba(43,33,24,.92);border-bottom:3px solid var(--line);
+}
+.read-progress>i{flex:1;height:12px;background:rgba(255,248,231,.16);border:1px solid rgba(255,248,231,.35)}
+.read-progress>i.on{background:var(--grass-bright)}
+.read-progress>i.on:nth-child(n+8){background:var(--sun-bright)}
+.read-progress>i.on:nth-child(n+15){background:var(--berry)}
+.read-progress .rp-label{
+  flex:none;font-family:var(--font-pixel);font-size:.72rem;color:#fff7e0;
+  display:flex;align-items:center;padding-right:.35rem;letter-spacing:.05em;
+}
+
+/* ---------- 成就徽章 ---------- */
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.achieve{
+  text-align:center;padding:.6rem .3rem;border:3px solid var(--line);
+  background:var(--paper-2);box-shadow:3px 3px 0 rgba(74,44,16,.8);
+  filter:grayscale(1);opacity:.55;
+}
+.achieve .achieve-icon{display:flex;justify-content:center}
+.achieve .achieve-name{font-family:var(--font-pixel);font-size:.78rem;font-weight:800;margin-top:.3rem;line-height:1.45}
+.achieve .achieve-cond{font-size:.72rem;color:var(--muted);line-height:1.5}
+.achieve.unlocked{filter:none;opacity:1;background:linear-gradient(#fff3cf,#ffe9b8)}
+html.dark .achieve{background:#1a2416;border-color:#0c0f08}
+html.dark .achieve .achieve-cond{color:#c9b896}
+html.dark .achieve.unlocked{background:linear-gradient(#3a3418,#2e2a12)}
+.achieve-toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);z-index:60;
+  display:flex;align-items:center;gap:.7rem;max-width:min(92vw,460px);
+  background:linear-gradient(#fff3cf,#ffe9b8);color:#2b2118;
+  border:3px solid var(--line);padding:.7rem 1rem;
+  box-shadow:6px 6px 0 rgba(74,44,16,.9);
+  font-family:var(--font-pixel);letter-spacing:.03em;
+  transition:transform .3s steps(6);
+}
+.achieve-toast.show{transform:translate(-50%,0)}
+
+/* ---------- 目录 = 农场地图节点 ---------- */
+.toc-map{position:relative;list-style:none;margin:0;padding:0 0 0 1.5rem}
+.toc-map::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;border-left:4px dashed var(--wood-light)}
+.toc-map li{position:relative;margin:.15rem 0}
+.toc-map li::before{
+  content:"";position:absolute;left:-1.5rem;top:.52em;width:12px;height:12px;margin-left:3px;
+  background:var(--paper-2);border:3px solid var(--wood);
+}
+.toc-map a{display:block;padding:.28rem .5rem;color:inherit;text-decoration:none;line-height:1.55}
+.toc-map a:hover{background:rgba(255,184,0,.22)}
+.toc-map li.active::before{background:var(--sun);border-color:var(--line);box-shadow:2px 2px 0 rgba(74,44,16,.8)}
+.toc-map li.active a{font-weight:800;color:var(--grass-dark)}
+html.dark .toc-map li.active a{color:#a5e88f}
+.toc-map .toc-depth-3{margin-left:1rem;font-size:.92em}
+
+/* ---------- 上一块田 / 下一块田 ---------- */
+.field-nav{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.field-nav a{
+  display:block;border:3px solid var(--line);background:var(--paper-2);
+  padding:.7rem .9rem;box-shadow:4px 4px 0 rgba(74,44,16,.85);color:inherit;text-decoration:none;
+}
+.field-nav a:hover{background:#fff3cf;transform:translate(-1px,-1px)}
+.field-nav a:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(74,44,16,.85)}
+.field-nav .field-dir{font-family:var(--font-pixel);font-size:.8rem;color:var(--grass-dark);letter-spacing:.04em}
+.field-nav .field-next{text-align:right}
+.field-nav .field-next .field-dir{color:var(--berry-dark)}
+html.dark .field-nav a{background:#1a2416;border-color:#0c0f08}
+html.dark .field-nav a:hover{background:#24301f}
+html.dark .field-nav .field-dir{color:#a5e88f}
+html.dark .field-nav .field-next .field-dir{color:#ff8b99}
+@media (max-width:560px){.field-nav{grid-template-columns:1fr}.field-nav .field-next{text-align:left}}
+
+/* ---------- 背包 / NPC 对话框 ---------- */
+.inventory{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.inventory .slot{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:1.35rem;background:linear-gradient(#f3dfae,#e8cf92);border:3px solid var(--line);border-radius:0;box-shadow:inset 0 0 0 2px #fff3cf,3px 3px 0 rgba(74,44,16,.7)}
+html.dark .inventory .slot{background:linear-gradient(#4a3820,#3a2c18)}
+.npc-dialog{display:flex;gap:.8rem;align-items:flex-start;background:linear-gradient(var(--paper-2),var(--paper));border:3px solid var(--line);border-radius:0;box-shadow:inset 0 0 0 3px var(--wood-light),5px 5px 0 rgba(74,44,16,.9);padding:.9rem}
+html.dark .npc-dialog{background:linear-gradient(#24301f,#1d281a);border-color:#0c0f08}
+.npc-face{flex:none;width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;background:linear-gradient(#ffe9b8,#f7d98a);border:3px solid var(--line);border-radius:0;box-shadow:3px 3px 0 rgba(74,44,16,.8)}
+.npc-name{font-family:var(--font-pixel);font-weight:900;color:var(--wood-dark)}
+html.dark .npc-name{color:#f2c879}
+
+/* ---------- 收获互动 ---------- */
+.harvest-btn{width:64px;height:64px;font-size:36px;line-height:1;background:radial-gradient(circle at 50% 35%,#b9e986,var(--grass) 72%);border:4px solid var(--grass-dark);border-radius:0;box-shadow:inset 0 0 0 3px #dff5c8,4px 4px 0 rgba(30,107,20,.85);cursor:pointer}
+.harvest-btn:hover{filter:brightness(1.07)}
+.harvest-btn:active{transform:translate(3px,3px);box-shadow:inset 0 0 0 3px #dff5c8,1px 1px 0 rgba(30,107,20,.85)}
+.harvest-btn.shaking{animation:shake .45s steps(6)}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}55%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+.drop-pop{display:inline-block;animation:pop .5s steps(5)}
+@keyframes pop{0%{transform:translateY(6px) scale(.6);opacity:0}60%{transform:translateY(-8px) scale(1.25);opacity:1}100%{transform:translateY(0) scale(1)}}
+
+/* ---------- 页脚田垄 ---------- */
+.soil-ground{margin-top:2.5rem;border-top:12px solid var(--grass);background:repeating-linear-gradient(90deg,var(--soil) 0 34px,var(--soil-dark) 34px 42px);color:#fff7e0;text-shadow:1px 1px 0 rgba(0,0,0,.55)}
+html.dark .soil-ground{border-top-color:#2e6b34;filter:brightness(.88)}
+.barn{width:74px;height:56px;background:linear-gradient(#c94f38,#a83a28);border:3px solid #5b2418;position:relative;flex:none;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.barn::before{content:"";position:absolute;left:-9px;right:-9px;top:-24px;height:22px;background:#6e4a24;border:3px solid #4a2f14;clip-path:polygon(18% 100%,38% 0,62% 0,82% 100%)}
+.barn::after{content:"✕";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:26px;height:34px;background:#7a3325;border:3px solid #fff3cf;color:#fff3cf;display:flex;align-items:center;justify-content:center;font-weight:900}
+.scarecrow{font-size:52px;line-height:1;flex:none;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
+.junimo-hut{width:58px;height:48px;background:linear-gradient(#a9743f,#8a5a2b);border:3px solid var(--line);border-radius:26px 26px 0 0;position:relative;flex:none;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.junimo-hut::before{content:"🌿";position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:24px}
+.junimo-hut::after{content:"●";position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:20px;height:26px;background:#3a2410;border-radius:10px 10px 0 0;color:#9be15d;display:flex;align-items:flex-start;justify-content:center;font-size:10px}
+
+/* ---------- 正文排版（现代、好读） ---------- */
+.pixel{image-rendering:pixelated}
+.pixel-icon{image-rendering:pixelated;flex:none}
+.prose-farm{font-size:1.0625rem;line-height:1.85;max-width:72ch}
+.prose-farm h2{
+  font-family:var(--font-pixel);letter-spacing:.03em;
+  font-size:1.35rem;font-weight:800;line-height:1.5;margin:1.5em 0 .55em;
+  color:var(--grass-dark);padding-left:.65rem;
+  border-left:8px solid var(--grass);
+  box-shadow:-4px 0 0 var(--sun);
+}
+.prose-farm h3{font-size:1.15rem;font-weight:800;margin:1.3em 0 .45em;color:var(--wood-dark)}
+html.dark .prose-farm h2{color:#a5e88f;border-left-color:var(--grass-bright)}
+html.dark .prose-farm h3{color:#f2c879}
+.prose-farm p{margin:.75em 0}
+.prose-farm a{color:var(--sky-dark);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+html.dark .prose-farm a{color:var(--sky-bright)}
+.prose-farm ul,.prose-farm ol{margin:.75em 0;padding-left:1.5em}
+.prose-farm ul{list-style:square}
+.prose-farm ol{list-style:decimal}
+.prose-farm li{margin:.3em 0}
+.prose-farm li::marker{color:var(--grass)}
+.prose-farm blockquote{
+  border:3px solid var(--line);border-left:10px solid var(--sun);
+  margin:1.1em 0;padding:.55em 1em;background:rgba(255,184,0,.13);
+  box-shadow:4px 4px 0 rgba(74,44,16,.55);
+}
+.prose-farm code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:rgba(63,174,42,.14);padding:.08em .35em;border:1px solid rgba(74,44,16,.35)}
+.prose-farm pre{background:#1d1608;color:#b6ffb6;padding:1rem;overflow:auto;border:3px solid var(--line);border-radius:0;box-shadow:5px 5px 0 rgba(74,44,16,.8);line-height:1.65;font-size:.92rem}
+.prose-farm pre code{background:none;border:none;padding:0}
+.prose-farm img{image-rendering:pixelated;max-width:100%;border:3px solid var(--line);box-shadow:5px 5px 0 rgba(74,44,16,.8)}
+.prose-farm hr{border:none;height:8px;margin:1.6em 0;background:repeating-linear-gradient(90deg,var(--grass) 0 16px,var(--sun) 16px 32px,var(--sky) 32px 48px,var(--berry) 48px 64px)}
+.stardrop{display:inline-block;animation:twinkle 1.6s steps(4) infinite}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0);filter:brightness(1)}50%{transform:scale(1.18) rotate(12deg);filter:brightness(1.35)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.floaty{animation:floaty 2.4s steps(6) infinite}
+.muted{color:var(--muted)}
+html.dark .muted{color:#c9b896}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ============================================================
+   方块世界融合层：草方块/泥土/石头/木板纹理（纯 CSS 代码绘制，
+   8px 像素噪点棋盘 + 分层色带），工作台/熔炉/箱子/附魔台装饰，
+   火把灯笼光效，钻石/红石点缀，物品栏快捷栏 + 经验条。
+   ============================================================ */
+:root{
+  --diamond:#3ee6d8; --diamond-dark:#0f7a6e;
+  --redstone:#ff2a1e; --redstone-dark:#b30f08;
+  --stone:#7d7d7d; --stone-dark:#4c4c4c;
+  --xp:#7ee83e; --xp-dark:#3f9e14;
+}
+body{padding-bottom:118px} /* 给底部快捷栏+经验条留位 */
+
+/* ---------- 方块地形纹理 ---------- */
+.block-grass,.block-dirt,.block-stone,.block-planks,.block-cobble{image-rendering:pixelated}
+.block-grass{
+  background:
+    repeating-conic-gradient(rgba(255,255,255,.16) 0% 25%,transparent 0% 50%) 0 0/8px 8px,
+    repeating-conic-gradient(rgba(0,0,0,.18) 0% 25%,transparent 0% 50%) 4px 4px/8px 8px,
+    linear-gradient(var(--grass-bright) 0 24%,var(--grass) 24% 36%,#8a5a33 36% 100%);
+}
+.block-dirt{
+  background:
+    repeating-conic-gradient(rgba(255,220,180,.14) 0% 25%,transparent 0% 50%) 0 0/8px 8px,
+    repeating-conic-gradient(rgba(0,0,0,.22) 0% 25%,transparent 0% 50%) 4px 4px/8px 8px,
+    linear-gradient(#8a5a33,#79502c);
+}
+.block-stone{
+  background:
+    repeating-conic-gradient(rgba(255,255,255,.13) 0% 25%,transparent 0% 50%) 0 0/8px 8px,
+    repeating-conic-gradient(rgba(0,0,0,.20) 0% 25%,transparent 0% 50%) 4px 4px/8px 8px,
+    linear-gradient(#8a8a8a,#6e6e6e);
+}
+.block-planks{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 46px,rgba(74,44,16,.45) 46px 48px),
+    repeating-linear-gradient(0deg,#c98d4b 0 14px,#a56f36 14px 16px);
+}
+.block-cobble{
+  background:
+    repeating-conic-gradient(rgba(255,255,255,.15) 0% 25%,transparent 0% 50%) 0 0/16px 16px,
+    repeating-conic-gradient(rgba(0,0,0,.25) 0% 25%,transparent 0% 50%) 8px 8px/16px 16px,
+    linear-gradient(#7d7d7d,#5c5c5c);
+}
+/* 矿石点缀：石头底 + 像素方点 */
+.ore-dots{background-repeat:no-repeat}
+.ore-coal{background-image:linear-gradient(#222,#222),linear-gradient(#222,#222),linear-gradient(#333,#333);background-size:9px 9px,7px 7px,8px 8px;background-position:22% 30%,68% 62%,45% 78%}
+.ore-iron{background-image:linear-gradient(#e8c9a8,#e8c9a8),linear-gradient(#d9b48c,#d9b48c),linear-gradient(#e8c9a8,#e8c9a8);background-size:9px 9px,7px 7px,8px 8px;background-position:26% 34%,70% 58%,48% 80%}
+.ore-gold{background-image:linear-gradient(#ffd23e,#ffd23e),linear-gradient(#ffb800,#ffb800),linear-gradient(#ffd23e,#ffd23e);background-size:9px 9px,7px 7px,8px 8px;background-position:24% 32%,72% 60%,46% 79%}
+.ore-redstone{background-image:linear-gradient(var(--redstone),var(--redstone)),linear-gradient(var(--redstone-dark),var(--redstone-dark)),linear-gradient(var(--redstone),var(--redstone));background-size:8px 8px,6px 6px,7px 7px;background-position:25% 33%,71% 61%,47% 80%}
+.ore-diamond{background-image:linear-gradient(var(--diamond),var(--diamond)),linear-gradient(#bffcff,#bffcff),linear-gradient(var(--diamond),var(--diamond));background-size:9px 9px,6px 6px,8px 8px;background-position:25% 32%,70% 60%,47% 80%}
+
+/* 页眉草方块顶条 / 关卡节点草方块 / 告示牌标题木板纹 */
+.grass-strip{height:18px;border:3px solid var(--line);border-bottom:none;box-shadow:6px 0 0 rgba(74,44,16,.9)}
+.level-node{background:linear-gradient(var(--grass-bright) 0 30%,#f7d98a 30% 100%)}
+.level.is-read .level-node{background:linear-gradient(var(--diamond) 0 30%,var(--grass) 30% 100%)}
+.board-title{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 62px,rgba(0,0,0,.28) 62px 64px),
+    repeating-linear-gradient(0deg,#8a5a2b 0 22px,#7d4f1e 22px 24px);
+}
+.level-chip.diamond{background:var(--diamond-dark)}
+.level-chip.redstone{background:var(--redstone-dark)}
+.read-progress>i.on:nth-child(n+15){background:var(--diamond)}
+.seg-bar>i.on{background:linear-gradient(var(--diamond),var(--diamond-dark))}
+html.dark .seg-bar>i.on{background:linear-gradient(var(--diamond),var(--diamond-dark))}
+
+/* 页脚地层：草皮 → 泥土 → 石头（含钻石/红石矿点） */
+.soil-ground{
+  border-top:none;
+  background:
+    linear-gradient(var(--diamond),var(--diamond)) 12% 88%/10px 10px no-repeat,
+    linear-gradient(var(--diamond),var(--diamond)) 78% 92%/8px 8px no-repeat,
+    linear-gradient(var(--redstone),var(--redstone)) 46% 90%/9px 9px no-repeat,
+    linear-gradient(var(--redstone),var(--redstone)) 90% 86%/7px 7px no-repeat,
+    linear-gradient(#ffd23e,#ffd23e) 30% 94%/8px 8px no-repeat,
+    repeating-conic-gradient(rgba(255,255,255,.10) 0% 25%,transparent 0% 50%) 0 0/8px 8px,
+    linear-gradient(var(--grass) 0 12px,var(--grass-dark) 12px 16px,#8a5a33 16px 62%,#6e6e6e 62% 100%);
+}
+html.dark .soil-ground{filter:brightness(.92)}
+
+/* ---------- 火把 / 灯笼光效 ---------- */
+.torch{position:relative;flex:none;width:10px;height:36px;margin-top:14px;
+  background:linear-gradient(90deg,#6e451f,#a9743f 55%,#6e451f);border:2px solid rgba(74,44,16,.8)}
+.torch::before{content:"";position:absolute;left:50%;top:-17px;width:14px;height:17px;transform:translateX(-50%);
+  background:linear-gradient(#fff3cf 0 22%,var(--sun-bright) 22% 48%,#ff8a1e 48% 100%);
+  clip-path:polygon(50% 0,86% 38%,100% 100%,0 100%,14% 38%);
+  animation:flame .55s steps(3) infinite}
+.torch::after{content:"";position:absolute;left:50%;top:-8px;width:96px;height:96px;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,190,60,.55),rgba(255,150,30,.18) 55%,transparent 72%);
+  pointer-events:none;animation:glowpulse 1.6s steps(4) infinite}
+html.dark .torch::after{background:radial-gradient(circle,rgba(255,200,80,.85),rgba(255,150,30,.32) 55%,transparent 72%)}
+@keyframes flame{0%,100%{transform:translateX(-50%) scaleY(1)}50%{transform:translateX(-54%) scaleY(1.14) rotate(-3deg)}}
+@keyframes glowpulse{0%,100%{opacity:.75}50%{opacity:1}}
+.lantern{position:relative;flex:none;width:26px;height:32px;margin-top:10px;
+  background:linear-gradient(#fff3cf,#ffb800);border:3px solid #3a2c18;
+  box-shadow:inset 0 0 0 3px rgba(255,138,30,.65)}
+.lantern::before{content:"";position:absolute;left:50%;top:-13px;width:4px;height:11px;transform:translateX(-50%);background:#3a2c18}
+.lantern::after{content:"";position:absolute;left:50%;top:50%;width:110px;height:110px;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,205,90,.5),rgba(255,160,40,.16) 55%,transparent 72%);
+  pointer-events:none;animation:glowpulse 2s steps(4) infinite}
+html.dark .lantern::after{background:radial-gradient(circle,rgba(255,215,110,.85),rgba(255,160,40,.3) 55%,transparent 72%)}
+
+/* ---------- 工坊装饰：工作台 / 熔炉 / 箱子 / 附魔台 ---------- */
+.station-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.station{text-align:center}
+.station-box{position:relative;aspect-ratio:1;border:3px solid var(--line);overflow:hidden;
+  box-shadow:inset 0 0 0 3px rgba(255,247,224,.28),4px 4px 0 rgba(74,44,16,.85)}
+.station-name{font-family:var(--font-pixel);font-size:.78rem;font-weight:800;margin-top:.35rem;line-height:1.4}
+.station-craft{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 calc(33.3% - 3px),rgba(74,44,16,.8) calc(33.3% - 3px) 33.3%),
+    repeating-linear-gradient(0deg,transparent 0 calc(33.3% - 3px),rgba(74,44,16,.8) calc(33.3% - 3px) 33.3%),
+    repeating-linear-gradient(0deg,#c98d4b 0 12px,#b07a3f 12px 14px);
+}
+.station-furnace{background:
+  repeating-conic-gradient(rgba(255,255,255,.14) 0% 25%,transparent 0% 50%) 0 0/14px 14px,
+  repeating-conic-gradient(rgba(0,0,0,.24) 0% 25%,transparent 0% 50%) 7px 7px/14px 14px,
+  linear-gradient(#7d7d7d,#5c5c5c)}
+.station-furnace::before{content:"";position:absolute;left:22%;right:22%;bottom:14%;height:34%;
+  background:linear-gradient(#fff3cf,#ffb800 45%,#ff6a00 80%);border:3px solid #1d1d1d;
+  animation:furnacefire .7s steps(3) infinite}
+@keyframes furnacefire{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+.station-chest{background:repeating-linear-gradient(0deg,#b07a3f 0 13px,#8a5a2b 13px 15px)}
+.station-chest::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;
+  background:repeating-linear-gradient(0deg,#c98d4b 0 11px,#a56f36 11px 13px);
+  border-bottom:4px solid #4a2c10;transition:transform .18s steps(4);transform-origin:top center}
+.station-chest::after{content:"";position:absolute;left:50%;top:26%;width:16%;height:22%;transform:translateX(-50%);
+  background:var(--sun-bright);border:3px solid #4a2c10;z-index:1}
+.station:hover .station-chest::before{transform:translateY(-38%)}
+.station-enchant{background:
+  linear-gradient(var(--diamond),var(--diamond)) 8% 84%/12% 12% no-repeat,
+  linear-gradient(var(--diamond),var(--diamond)) 92% 84%/12% 12% no-repeat,
+  repeating-conic-gradient(rgba(179,136,255,.20) 0% 25%,transparent 0% 50%) 0 0/10px 10px,
+  linear-gradient(#2a1a4a,#170d2e)}
+.station-enchant::before{content:"";position:absolute;left:24%;right:24%;top:16%;height:36%;
+  background:linear-gradient(90deg,#fff8e7 0 47%,#7c4dff 47% 53%,#fff8e7 53% 100%);
+  border:3px solid #4a148c;box-shadow:0 0 14px rgba(179,136,255,.9);animation:floaty 2.2s steps(6) infinite}
+.glyph{position:absolute;font-family:var(--font-pixel);font-size:.72rem;color:var(--iridium);
+  text-shadow:0 0 6px rgba(179,136,255,.95);animation:glyphrise 2.6s steps(8) infinite;pointer-events:none}
+@keyframes glyphrise{0%{transform:translateY(8px);opacity:0}35%{opacity:1}100%{transform:translateY(-16px);opacity:0}}
+
+/* ---------- 挖矿互动 ---------- */
+.mine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.mine-block{position:relative;aspect-ratio:1;border:3px solid var(--stone-dark);cursor:pointer;padding:0;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.22),4px 4px 0 rgba(0,0,0,.45)}
+.mine-block:hover{filter:brightness(1.1)}
+.mine-block:active{transform:translate(2px,2px);box-shadow:inset 0 0 0 3px rgba(255,255,255,.22),2px 2px 0 rgba(0,0,0,.45)}
+.mine-block.shaking{animation:shake .32s steps(5)}
+.mine-block .crack{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:
+    repeating-linear-gradient(38deg,transparent 0 9px,rgba(20,20,20,.85) 9px 11px,transparent 11px 22px),
+    repeating-linear-gradient(-52deg,transparent 0 13px,rgba(20,20,20,.7) 13px 15px,transparent 15px 27px)}
+.mine-block[data-hp="2"] .crack{opacity:.45}
+.mine-block[data-hp="1"] .crack{opacity:.9}
+.mine-block.broken{cursor:default}
+.mine-drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:var(--font-pixel);font-weight:900;font-size:.85rem;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.7)}
+.ore-chip{display:inline-block;width:22px;height:22px;border:3px solid rgba(0,0,0,.55);box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.ore-count{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--font-pixel);font-size:.82rem;font-weight:800;
+  background:rgba(43,33,24,.08);border:2px solid var(--line);padding:.12rem .5rem}
+html.dark .ore-count{background:rgba(255,255,255,.07);border-color:#0c0f08}
+.ore-count .ore-chip{width:14px;height:14px;border-width:2px}
+
+/* ---------- 合成配方互动 ---------- */
+.craft-wrap{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
+.craft-grid{display:grid;grid-template-columns:repeat(3,52px);gap:5px;padding:8px;
+  background:repeating-linear-gradient(0deg,#a56f36 0 16px,#8a5a2b 16px 18px);
+  border:3px solid var(--line);box-shadow:inset 0 0 0 3px var(--wood-light),5px 5px 0 rgba(74,44,16,.9)}
+.craft-cell{width:52px;height:52px;border:3px solid #4a2c10;cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-pixel);font-weight:900;font-size:.8rem;color:#2b2118;
+  background:linear-gradient(#e8cf92,#d9bc78);box-shadow:inset 3px 3px 0 rgba(74,44,16,.35)}
+.craft-cell:hover{filter:brightness(1.07)}
+.mat-plank{background:repeating-linear-gradient(0deg,#c98d4b 0 11px,#a56f36 11px 13px);color:#fff7e0;text-shadow:1px 1px 0 rgba(74,44,16,.9)}
+.mat-stick{background:linear-gradient(90deg,#e8cf92 0 38%,#8a5a2b 38% 62%,#e8cf92 62%)}
+.mat-coal{background:radial-gradient(circle at 50% 45%,#444 0 34%,#e8cf92 36%)}
+.mat-iron{background:linear-gradient(#f2ede2,#c9c0ae)}
+.mat-diamond{background:linear-gradient(var(--diamond),var(--diamond-dark));color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+.mat-redstone{background:radial-gradient(circle at 50% 55%,var(--redstone) 0 30%,#e8cf92 32%);color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.6)}
+.mat-btn{font-family:var(--font-pixel);font-size:.8rem;font-weight:800;border:2px solid var(--line);
+  padding:.22rem .55rem;cursor:pointer;background:var(--paper-2);color:var(--ink);
+  box-shadow:3px 3px 0 rgba(74,44,16,.85)}
+.mat-btn[aria-pressed="true"]{background:var(--sun-bright);transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(74,44,16,.85)}
+html.dark .mat-btn{background:#24301f;color:#f5ecd7;border-color:#0c0f08}
+html.dark .mat-btn[aria-pressed="true"]{background:var(--sun);color:#2b2118}
+.craft-result{width:76px;height:76px;border:3px solid var(--line);display:flex;flex-direction:column;gap:2px;
+  align-items:center;justify-content:center;text-align:center;padding:4px;
+  font-family:var(--font-pixel);font-weight:900;font-size:.82rem;
+  background:linear-gradient(#f3dfae,#e8cf92);box-shadow:inset 0 0 0 3px #fff3cf,4px 4px 0 rgba(74,44,16,.85)}
+.craft-result.done{background:linear-gradient(#d8ffe9,#a9f2d2);border-color:var(--diamond-dark)}
+html.dark .craft-result{background:linear-gradient(#4a3820,#3a2c18)}
+html.dark .craft-result.done{background:linear-gradient(#134a42,#0d352f)}
+.recipe-line{font-size:.86rem;line-height:1.7}
+.recipe-line b{font-family:var(--font-pixel)}
+
+/* ---------- 物品栏快捷栏 + 经验条（固定底部） ---------- */
+.hotbar-wrap{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:55;
+  display:flex;flex-direction:column;align-items:center;gap:5px;max-width:97vw}
+.xp-row{display:flex;align-items:center;gap:.5rem;width:100%}
+.xp-level{font-family:var(--font-pixel);font-weight:900;color:var(--xp);font-size:.95rem;
+  text-shadow:2px 2px 0 rgba(0,0,0,.75);min-width:2.2em;text-align:right}
+.xp-bar{flex:1;height:10px;background:rgba(20,26,16,.88);border:2px solid #101408;overflow:hidden;
+  box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.xp-bar>i{display:block;height:100%;width:0;
+  background:repeating-linear-gradient(90deg,var(--xp) 0 10px,var(--xp-dark) 10px 12px);
+  transition:width .4s steps(10)}
+.hotbar{display:flex;gap:4px;padding:5px;background:rgba(28,28,28,.78);border:3px solid #101010;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),5px 5px 0 rgba(0,0,0,.45)}
+.hot-slot{position:relative;width:min(46px,9.2vw);height:min(46px,9.2vw);flex:none;
+  display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;
+  background:#8b8b8b;border:3px solid;border-color:#373737 #ffffff #ffffff #373737;padding:0}
+.hot-slot:hover{filter:brightness(1.12)}
+.hot-slot.selected{outline:3px solid #fff;outline-offset:-1px;z-index:1}
+.hot-slot .hot-num{position:absolute;left:2px;top:0;font-family:var(--font-pixel);font-size:.62rem;
+  color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.8);line-height:1.2}
+.hot-slot .hot-label{position:absolute;left:0;right:0;bottom:0;font-family:var(--font-pixel);font-size:.6rem;
+  color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.85);text-align:center;line-height:1.25}
+.achieve-toast{bottom:118px}

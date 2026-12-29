@@ -1,0 +1,38 @@
+---
+import PixelIcon from './PixelIcon.astro';
+import BlockStations from './BlockStations.astro';
+const { posts } = Astro.props;
+const cats = [...new Set(posts.map((p: any) => p.data.category))];
+const tags = [...new Set(posts.flatMap((p: any) => p.data.tags))];
+const bag = ['🎃','🍓','🫐','🌻','🌽','💧','⭐','⛏️','🔥','💎','🌾','🪓'];
+const total = posts.length;
+const badges = [
+  { icon: 'sprout', name: '初次下田', cond: '读完 1 篇', threshold: 1 },
+  { icon: 'strawberry', name: '小有收成', cond: `读完 ${Math.ceil(total / 2)} 篇`, threshold: Math.ceil(total / 2) },
+  { icon: 'stardrop', name: '星之果实收藏家', cond: `读完全部 ${total} 篇`, threshold: total },
+];
+---
+<aside class="space-y-5">
+ <div class="board">
+  <div class="board-title"><span class="flex items-center gap-2"><PixelIcon name="stardrop" size={20}/> 收集与成就</span><span class="font-pixel"><span data-read-count>0</span>/{total}</span></div>
+  <div class="board-body space-y-3">
+   <div class="seg-bar" role="img" aria-label="星之果实收集格">{posts.map((_: any, i: number) => <i data-seg-index={i}></i>)}</div>
+   <p class="text-sm muted leading-relaxed">读完一篇文章收获 1 颗星之果实，进度保存在本机浏览器。</p>
+   <div class="badge-grid">
+    {badges.map((b) => (
+     <div class="achieve" data-achieve-threshold={b.threshold}>
+      <span class="achieve-icon"><PixelIcon name={b.icon} size={34}/></span>
+      <p class="achieve-name">{b.name}</p>
+      <p class="achieve-cond">{b.cond}</p>
+     </div>
+    ))}
+   </div>
+  </div>
+ </div>
+ <div class="board"><div class="board-title"><span>🏡 农场主小屋</span><span>🌾</span></div><div class="board-body text-center"><div class="text-6xl floaty">🧑‍🌾</div><p class="font-bold font-pixel mt-2">像素农场主</p><p class="text-sm muted">浇水、收获、写博客</p><p class="mt-1">❤️❤️❤️❤️🤍 好感度</p><p class="text-sm mt-1">⚡ 体力 <span class="energy"><i style="width:86%"></i></span></p></div></div>
+ <div class="board"><div class="board-title"><span>🎒 背包物品栏</span><span>⭐</span></div><div class="board-body"><div class="inventory">{bag.map((x) => <span class="slot">{x}</span>)}</div><p class="text-sm muted mt-3 leading-relaxed">南瓜、草莓、蓝莓、向日葵、玉米，再加上镐子、火把和一颗钻石。铱星品质优先留着送礼，钻石留着合成镐子。</p><p class="flex flex-wrap gap-2 mt-3"><span class="ore-count"><PixelIcon name="diamond" size={16}/>钻石 × <span data-ore-count="diamond">0</span></span><span class="ore-count"><PixelIcon name="redstone" size={16}/>红石 × <span data-ore-count="redstone">0</span></span><span class="ore-count"><PixelIcon name="gold" size={16}/>金 × <span data-ore-count="gold">0</span></span></p></div></div>
+ <div class="board"><div class="board-title"><span class="flex items-center gap-2"><PixelIcon name="crafting" size={20}/> 工坊角</span><span class="flex items-center gap-1"><PixelIcon name="torch" size={14}/><PixelIcon name="lantern" size={18}/></span></div><div class="board-body"><BlockStations/><p class="text-sm muted mt-3 leading-relaxed">工作台合成、熔炉冶炼、箱子囤货、附魔台给镐子附魔。箱子悬停能开盖，夜里火把和灯笼会亮起来。去<a class="underline" href="/#craft">首页工作台</a>试试配方。</p></div></div>
+ <div class="board"><div class="board-title"><span>📁 分类</span><span>🌾</span></div><div class="board-body flex flex-wrap gap-2">{cats.map((c: string) => <a class="tag-chip" href={`/categories/${c}`}>{c}</a>)}</div></div>
+ <div class="board"><div class="board-title"><span>🏷️ 标签云</span><span>🍓</span></div><div class="board-body flex flex-wrap gap-2">{tags.map((t: string) => <a class="tag-chip" href={`/tags/${t}`}>#{t}</a>)}</div></div>
+ <div class="npc-dialog"><div class="npc-face">👩‍🌾</div><div><p class="npc-name">邻居 · 说说</p><p class="text-sm mt-1 leading-relaxed">今天洒水器都转起来了，草莓长势很好。听说田底下挖出了红石，傍晚去矿洞口转转，记得带火把，别在天黑后迷路。</p><p class="text-xs muted mt-1">▼ 按任意键继续</p></div></div>
+</aside>

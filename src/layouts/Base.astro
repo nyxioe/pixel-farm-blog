@@ -1,0 +1,202 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import { getCollection } from 'astro:content';
+import { umamiConfig } from '../config';
+import PixelIcon from '../components/PixelIcon.astro';
+const { title = 'C Ji 的方块农场 · 像素农场博客' } = Astro.props;
+// 收集进度分母：全部文章 slug（已读标记存 localStorage，见下方同步脚本）
+const allPosts = await getCollection('blog');
+const allSlugs = allPosts.map((p) => p.id);
+---
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{title}</title><ClientRouter/>
+<script is:inline>try{if(localStorage.theme==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+{umamiConfig.trackerEnabled && <script defer src={`${umamiConfig.endpoint}/script.js`} data-website-id={umamiConfig.websiteId}></script>}
+</head><body>
+<header class="max-w-6xl mx-auto px-3 pt-4">
+ <div class="grass-strip block-grass" aria-hidden="true"></div>
+ <div class="sign px-4 py-3 flex flex-wrap items-center gap-3 justify-between">
+  <div class="flex items-start gap-3">
+   <span class="torch hidden sm:block" aria-hidden="true"></span>
+   <div>
+   <a href="/" class="text-xl font-black font-pixel flex items-center gap-2"><PixelIcon name="grassblock" size={30}/> C Ji 的方块农场 <span class="stardrop"><PixelIcon name="stardrop" size={24}/></span><PixelIcon name="diamond" size={22}/></a>
+   <small class="block text-xs opacity-90 mt-1">鹈鹕镇田地 × 方块矿洞 · 春🌸 夏🌾 秋🍂 冬❄️ · 文章是田，读完收获星之果实，敲石还能挖钻石</small>
+   </div>
+   <span class="lantern hidden sm:block" aria-hidden="true"></span>
+  </div>
+  <nav class="flex flex-wrap gap-2 text-sm" aria-label="主导航"><a class="sign-nav" href="/">🏡 农场</a><a class="sign-nav" href="/archives">📂 归档</a><a class="sign-nav" href="/categories">🌾 分类</a><a class="sign-nav" href="/tags">🏷️ 标签</a><a class="sign-nav" href="/about">🧑‍🌾 关于</a><button class="sign-nav" id="themeBtn" title="夜里回屋睡觉（暗色模式）" aria-label="切换暗色模式">🌙</button></nav>
+ </div>
+ <div class="hud mt-3 text-sm" aria-label="农场状态栏">
+  <span>🗓️ <span id="seasonLabel">春季</span></span>
+  <span class="season-dots" aria-hidden="true"><i style="background:var(--spring)"></i><i style="background:var(--summer)"></i><i style="background:var(--autumn)"></i><i style="background:var(--winter)"></i></span>
+  <span class="gold">💰 <span id="goldCount">1,250</span> G</span>
+  <span class="flex items-center gap-1"><PixelIcon name="stardrop" size={20}/> 星之果实 × <span id="stardropCount">0</span>/<span>{allSlugs.length}</span></span>
+  <span class="hud-berry flex items-center gap-1"><PixelIcon name="strawberry" size={18}/> 通关田地 <span data-read-count>0</span> 块</span>
+  <span class="flex items-center gap-1"><PixelIcon name="diamond" size={18}/> 钻石 × <span data-ore-count="diamond">0</span></span>
+  <span class="flex items-center gap-1"><PixelIcon name="redstone" size={18}/> 红石 × <span data-ore-count="redstone">0</span></span>
+  <span>⚡ 体力 <span class="energy"><i id="energyBar"></i></span></span>
+  <span class="ml-auto">🕐 <span id="clock"></span></span>
+ </div>
+ <div class="mt-3 flex gap-2"><input id="searchBox" class="parchment-input px-3 py-2 flex-1 min-w-0" placeholder="🔍 在方块农场日志里搜索文章（Pagefind）" aria-label="搜索文章"/><button class="btn-wood" id="searchBtn">搜索</button></div>
+ <div id="searchResults" class="mt-3 space-y-3"></div>
+</header>
+<main class="max-w-6xl mx-auto px-3 py-6"><slot/></main>
+<footer class="soil-ground"><div class="max-w-6xl mx-auto px-3 pt-10 pb-6 flex flex-wrap items-end gap-4 text-sm"><span class="torch" aria-hidden="true"></span><div class="barn" aria-hidden="true"></div><div class="scarecrow" aria-hidden="true">🎃</div><div class="junimo-hut" aria-hidden="true"></div><span class="lantern" aria-hidden="true"></span><div><p class="font-black font-pixel">C Ji 的方块农场</p><p class="opacity-90">浇水、收获、挖矿、写博客 · 🍓🫐🌻🌽🎃💧</p><p class="opacity-90 flex items-center gap-2 mt-1"><PixelIcon name="grassblock" size={20}/> 草方块 <PixelIcon name="stone" size={20}/> 石头 <PixelIcon name="diamond" size={20}/> 钻石 <PixelIcon name="redstone" size={20}/> 红石</p></div><nav class="flex flex-wrap gap-2" aria-label="页脚导航"><a class="sign-nav" href="/archives">归档</a><a class="sign-nav" href="/categories">分类</a><a class="sign-nav" href="/tags">标签</a><a class="sign-nav" href="/about">关于</a></nav><span class="ml-auto sign px-3 py-1 font-bold font-pixel">🐔 鸡舍 · 🐄 谷仓 · 🛖 祝尼魔小屋 · ⛏️ 矿洞</span></div></footer>
+<div class="hotbar-wrap">
+ <div class="xp-row" role="progressbar" aria-label="经验条" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xpRow">
+  <span class="xp-level">Lv.<span id="xpLevel">0</span></span>
+  <span class="xp-bar"><i id="xpFill"></i></span>
+ </div>
+ <nav class="hotbar" aria-label="物品栏快捷栏（数字键 1-9 切换）">
+  <a class="hot-slot" href="/" data-hot-path="/" title="1 · 农场"><span class="hot-num">1</span><PixelIcon name="sprout" size={26}/><span class="hot-label">农场</span></a>
+  <a class="hot-slot" href="/archives" data-hot-path="/archives" title="2 · 归档箱子"><span class="hot-num">2</span><PixelIcon name="chest" size={26}/><span class="hot-label">归档</span></a>
+  <a class="hot-slot" href="/categories" data-hot-path="/categories" title="3 · 分类"><span class="hot-num">3</span><PixelIcon name="wheat" size={24}/><span class="hot-label">分类</span></a>
+  <a class="hot-slot" href="/tags" data-hot-path="/tags" title="4 · 标签"><span class="hot-num">4</span><PixelIcon name="strawberry" size={24}/><span class="hot-label">标签</span></a>
+  <a class="hot-slot" href="/#mine" title="5 · 挖矿"><span class="hot-num">5</span><PixelIcon name="pickaxe" size={26}/><span class="hot-label">挖矿</span></a>
+  <a class="hot-slot" href="/#craft" title="6 · 合成"><span class="hot-num">6</span><PixelIcon name="crafting" size={26}/><span class="hot-label">合成</span></a>
+  <a class="hot-slot" href="/about" data-hot-path="/about" title="7 · 关于"><span class="hot-num">7</span><PixelIcon name="stardrop" size={24}/><span class="hot-label">关于</span></a>
+  <button type="button" class="hot-slot" id="hotSearch" title="8 · 搜索"><span class="hot-num">8</span><PixelIcon name="lantern" size={24}/><span class="hot-label">搜索</span></button>
+  <button type="button" class="hot-slot" id="hotTheme" title="9 · 夜晚/白天"><span class="hot-num">9</span><PixelIcon name="torch" size={20}/><span class="hot-label">夜晚</span></button>
+ </nav>
+</div>
+<div id="achieveToast" class="achieve-toast" role="status" aria-live="polite"><PixelIcon name="stardrop" size={34}/><span id="achieveToastText">成就解锁</span></div>
+<script type="application/json" id="farm-post-slugs" set:html={JSON.stringify(allSlugs)}></script>
+<script>
+ // ---- 已读/收集/成就的全局同步：localStorage 'farm-read-posts' = 已读文章 slug 数组 ----
+ const READ_KEY = 'farm-read-posts';
+ function readSet(): Set<string> {
+   try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); } catch { return new Set(); }
+ }
+ function syncFarmState() {
+   let known: string[] = [];
+   try { known = JSON.parse(document.getElementById('farm-post-slugs')?.textContent || '[]'); } catch { known = []; }
+   const read = readSet();
+   const count = known.filter((s) => read.has(s)).length;
+   const sc = document.getElementById('stardropCount'); if (sc) sc.textContent = String(count);
+   document.querySelectorAll('[data-read-count]').forEach((el) => { el.textContent = String(count); });
+   document.querySelectorAll('[data-read-pct]').forEach((el) => {
+     el.textContent = known.length ? Math.round(count / known.length * 100) + '%' : '0%';
+   });
+   document.querySelectorAll<HTMLElement>('[data-read-slug]').forEach((el) => {
+     el.classList.toggle('is-read', read.has(el.dataset.readSlug || ''));
+   });
+   document.querySelectorAll<HTMLElement>('[data-seg-index]').forEach((el) => {
+     el.classList.toggle('on', Number(el.dataset.segIndex) < count);
+   });
+   document.querySelectorAll<HTMLElement>('[data-achieve-threshold]').forEach((el) => {
+     el.classList.toggle('unlocked', count >= Number(el.dataset.achieveThreshold));
+   });
+   document.querySelectorAll<HTMLElement>('[data-achieve-slug]').forEach((el) => {
+     el.classList.toggle('unlocked', read.has(el.dataset.achieveSlug || ''));
+   });
+   // 矿石计数（挖矿互动写入 farm-ores）
+   let ores: Record<string, number> = {};
+   try { ores = JSON.parse(localStorage.getItem('farm-ores') || '{}'); } catch { ores = {}; }
+   document.querySelectorAll<HTMLElement>('[data-ore-count]').forEach((el) => {
+     el.textContent = String(ores[el.dataset.oreCount || ''] || 0);
+   });
+   // 经验条：读完一篇 +20，挖矿/合成经 farm:xp 累加到 farm-xp-bonus；每 50 点升 1 级
+   let bonus = 0;
+   try { bonus = Number(localStorage.getItem('farm-xp-bonus') || '0') || 0; } catch { bonus = 0; }
+   const points = count * 20 + bonus;
+   const fill = document.getElementById('xpFill');
+   const level = document.getElementById('xpLevel');
+   const row = document.getElementById('xpRow');
+   if (fill) fill.style.width = ((points % 50) / 50 * 100) + '%';
+   if (level) level.textContent = String(Math.floor(points / 50));
+   if (row) row.setAttribute('aria-valuenow', String(Math.round((points % 50) / 50 * 100)));
+ }
+ document.addEventListener('farm:read-changed', syncFarmState);
+ document.addEventListener('farm:xp', (e) => {
+   const pts = Number((e as CustomEvent).detail?.points || 0);
+   if (!pts) return;
+   try {
+     const cur = Number(localStorage.getItem('farm-xp-bonus') || '0') || 0;
+     localStorage.setItem('farm-xp-bonus', String(cur + pts));
+   } catch {}
+   syncFarmState();
+ });
+
+ function initBase() {
+   syncFarmState();
+   const b = document.getElementById('themeBtn') as HTMLButtonElement | null;
+   if (b && !b.dataset.bound) {
+     b.dataset.bound = '1';
+     b.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+     b.addEventListener('click', () => {
+       const d = document.documentElement.classList.toggle('dark');
+       try { localStorage.theme = d ? 'dark' : 'light'; } catch {}
+       b.textContent = d ? '☀️' : '🌙';
+     });
+   }
+   // 物品栏快捷栏：按当前路径高亮，数字键 1-9 切换（输入框里打字时不拦截）
+   const slots = [...document.querySelectorAll<HTMLElement>('.hot-slot')];
+   const path = location.pathname.replace(/\/$/, '') || '/';
+   slots.forEach((s) => s.classList.toggle('selected', s.dataset.hotPath === path));
+   const hotSearch = document.getElementById('hotSearch');
+   if (hotSearch && !hotSearch.dataset.bound) {
+     hotSearch.dataset.bound = '1';
+     hotSearch.addEventListener('click', () => {
+       document.getElementById('searchBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+       (document.getElementById('searchBox') as HTMLInputElement | null)?.focus({ preventScroll: true });
+     });
+   }
+   const hotTheme = document.getElementById('hotTheme');
+   if (hotTheme && !hotTheme.dataset.bound) {
+     hotTheme.dataset.bound = '1';
+     hotTheme.addEventListener('click', () => document.getElementById('themeBtn')?.click());
+   }
+   const w0 = window as any;
+   if (!w0.__farmHotkeys) {
+     w0.__farmHotkeys = true;
+     document.addEventListener('keydown', (e) => {
+       const t = e.target as HTMLElement | null;
+       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+       if (e.metaKey || e.ctrlKey || e.altKey) return;
+       const idx = Number(e.key) - 1;
+       const slot = document.querySelectorAll<HTMLElement>('.hot-slot')[idx];
+       if (slot) slot.click();
+     });
+   }
+   const seasons = ['冬季','冬季','春季','春季','春季','夏季','夏季','夏季','秋季','秋季','秋季','冬季'];
+   const sl = document.getElementById('seasonLabel');
+   if (sl) sl.textContent = seasons[new Date().getMonth()];
+   const tick = () => {
+     const c = document.getElementById('clock');
+     if (c) c.textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+   };
+   tick();
+   const w = window as any;
+   if (!w.__farmClock) w.__farmClock = setInterval(tick, 30000);
+
+   const btn = document.getElementById('searchBtn') as HTMLButtonElement | null;
+   if (btn && !btn.dataset.bound) {
+     btn.dataset.bound = '1';
+     const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] as string));
+     const run = async () => {
+       const q = (document.getElementById('searchBox') as HTMLInputElement).value.trim();
+       const box = document.getElementById('searchResults');
+       if (!q || !box) return;
+       try {
+         const pf = await import(/* @vite-ignore */ '/pagefind/pagefind.js');
+         const s = await pf.search(q);
+         box.innerHTML = '';
+         for (const r of s.results.slice(0, 8)) {
+           const d = await r.data();
+           box.innerHTML += `<div class="board"><div class="board-title">${esc(d.meta.title || d.url)}</div><div class="board-body"><a class="underline" href="${esc(d.url)}">${esc(d.url)}</a><p>${d.excerpt}</p></div></div>`;
+         }
+         if (!s.results.length) box.innerHTML = '<div class="board"><div class="board-body">田里没有找到这株作物…</div></div>';
+       } catch {
+         box.innerHTML = '<div class="board"><div class="board-body">搜索索引在构建后可用（Pagefind）</div></div>';
+       }
+     };
+     btn.addEventListener('click', run);
+     document.getElementById('searchBox')?.addEventListener('keydown', (e) => {
+       if ((e as KeyboardEvent).key === 'Enter') run();
+     });
+   }
+ }
+ document.addEventListener('astro:page-load', initBase);
+ initBase();
+</script>
+</body></html>

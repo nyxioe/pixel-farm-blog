@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<Base title="归档"><div class="board"><div class="board-title"><span>📂 归档 · 谷仓清单</span><span class="font-pixel">已通关 <span data-read-count>0</span>/{posts.length}</span></div><div class="board-body"><PostList posts={posts}/></div></div></Base>

@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const items = [...new Set(posts.map((p) => p.data.category))];
+  return items.map((name) => ({ params: { name }, props: { name, posts: posts.filter((p) => p.data.category === name) } }));
+}
+const { name, posts } = Astro.props;
+---
+<Base title={name}><div class="board"><div class="board-title"><span>🌾 {name}</span><span class="font-pixel">{posts.length} 块田</span></div><div class="board-body"><PostList posts={posts}/></div></div></Base>

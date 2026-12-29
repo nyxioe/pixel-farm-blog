@@ -1,0 +1,232 @@
+---
+// 方块互动区：挖矿（敲石三下掉矿石）+ 合成配方（3×3 摆材料）。
+// 矿石计数与经验存本机 localStorage；经验经 farm:xp 事件交给 Base 统一结算。
+import PixelIcon from './PixelIcon.astro';
+import BlockStations from './BlockStations.astro';
+const ores = [
+  { key: 'coal', name: '煤炭', color: '#2b2b2b' },
+  { key: 'iron', name: '铁矿石', color: '#e8c9a8' },
+  { key: 'gold', name: '金矿石', color: '#ffd23e' },
+  { key: 'redstone', name: '红石', color: '#ff2a1e' },
+  { key: 'diamond', name: '钻石', color: '#3ee6d8' },
+];
+const mats = [
+  { key: '', name: '空手（清除）' },
+  { key: 'plank', name: '木板' },
+  { key: 'stick', name: '木棍' },
+  { key: 'coal', name: '煤炭' },
+  { key: 'iron', name: '铁锭' },
+  { key: 'diamond', name: '钻石' },
+  { key: 'redstone', name: '红石' },
+];
+---
+<div class="grid md:grid-cols-2 gap-6">
+  <section class="board" id="mine" aria-label="挖矿互动">
+    <div class="board-title">
+      <span class="flex items-center gap-2"><PixelIcon name="pickaxe" size={22}/> 矿洞一角 · 挖矿</span>
+      <span class="flex items-center gap-1"><PixelIcon name="diamond" size={18}/><PixelIcon name="redstone" size={18}/></span>
+    </div>
+    <div class="board-body space-y-4">
+      <p class="leading-relaxed">农场底下藏着一条矿脉：<strong>敲石头三下</strong>就能挖开，煤炭、铁、金、红石，运气好还有钻石。挖到矿石涨经验。</p>
+      <div class="mine-grid" id="mineGrid">
+        {Array.from({ length: 6 }).map(() => (
+          <button type="button" class="mine-block block-stone" data-hp="3" aria-label="敲这块石头">
+            <span class="crack" aria-hidden="true"></span>
+          </button>
+        ))}
+      </div>
+      <p class="flex flex-wrap gap-2" aria-label="已挖到的矿石">
+        {ores.map((o) => (
+          <span class="ore-count"><span class="ore-chip" style={`background:${o.color}`}></span>{o.name} × <span data-ore-count={o.key}>0</span></span>
+        ))}
+      </p>
+      <p class="flex flex-wrap items-center gap-3">
+        <button type="button" class="btn-wood text-sm" id="mineReset">换一条矿脉</button>
+        <span class="text-sm muted" id="mineStatus" role="status" aria-live="polite">镐子在手，挑一块石头敲敲看。</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="board" id="craft" aria-label="合成配方互动">
+    <div class="board-title">
+      <span class="flex items-center gap-2"><PixelIcon name="crafting" size={22}/> 工作台 · 合成配方</span>
+      <span class="flex items-center gap-1"><PixelIcon name="torch" size={16}/><PixelIcon name="dpickaxe" size={20}/></span>
+    </div>
+    <div class="board-body space-y-4">
+      <div class="craft-wrap">
+        <div>
+          <div class="craft-grid" id="craftGrid" role="group" aria-label="合成九宫格">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <button type="button" class="craft-cell" data-cell={i} data-mat="" aria-label={`合成格 ${i + 1}，空`}></button>
+            ))}
+          </div>
+          <p class="mt-3"><button type="button" class="btn-wood text-sm" id="craftClear">清空工作台</button></p>
+        </div>
+        <div class="flex-1 min-w-[180px] space-y-3">
+          <p class="text-sm font-bold">先选材料，再点格子摆放：</p>
+          <p class="flex flex-wrap gap-2" id="matPalette">
+            {mats.map((m, i) => (
+              <button type="button" class="mat-btn" data-mat-key={m.key} aria-pressed={i === 1 ? 'true' : 'false'}>{m.name}</button>
+            ))}
+          </p>
+          <div class="flex items-center gap-3">
+            <span aria-hidden="true" class="font-pixel font-black">➡</span>
+            <div class="craft-result" id="craftResult"><span>？</span><span>成品</span></div>
+            <p class="text-sm muted leading-relaxed" id="craftStatus" role="status" aria-live="polite">照配方摆对，成品就会出现。</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="font-pixel font-black mb-1">📖 配方书</p>
+        <p class="recipe-line"><b>火把</b>：煤炭放正中，木棍放正下方。</p>
+        <p class="recipe-line"><b>红石火把</b>：红石放正中，木棍放正下方。</p>
+        <p class="recipe-line"><b>木镐</b>：顶行三块木板，中列中、下两格木棍。</p>
+        <p class="recipe-line"><b>钻石镐</b>：顶行三颗钻石，中列中、下两格木棍。</p>
+      </div>
+      <BlockStations />
+    </div>
+  </section>
+</div>
+<script>
+  // ---- 挖矿：每块石头 3 下，掉落按权重随机；计数存 localStorage 'farm-ores' ----
+  type OreKey = 'coal' | 'iron' | 'gold' | 'redstone' | 'diamond';
+  const ORE_META: Record<OreKey, { name: string; color: string; xp: number; weight: number }> = {
+    coal: { name: '煤炭', color: '#2b2b2b', xp: 2, weight: 35 },
+    iron: { name: '铁矿石', color: '#e8c9a8', xp: 4, weight: 30 },
+    gold: { name: '金矿石', color: '#ffd23e', xp: 6, weight: 15 },
+    redstone: { name: '红石', color: '#ff2a1e', xp: 6, weight: 12 },
+    diamond: { name: '钻石', color: '#3ee6d8', xp: 12, weight: 8 },
+  };
+  function rollOre(): OreKey {
+    let r = Math.random() * 100;
+    for (const k of Object.keys(ORE_META) as OreKey[]) {
+      r -= ORE_META[k].weight;
+      if (r < 0) return k;
+    }
+    return 'coal';
+  }
+  function oreCounts(): Record<string, number> {
+    try { return JSON.parse(localStorage.getItem('farm-ores') || '{}'); } catch { return {}; }
+  }
+  function syncOreCounts() {
+    const counts = oreCounts();
+    document.querySelectorAll<HTMLElement>('[data-ore-count]').forEach((el) => {
+      el.textContent = String(counts[el.dataset.oreCount || ''] || 0);
+    });
+  }
+  function gainXp(points: number) {
+    document.dispatchEvent(new CustomEvent('farm:xp', { detail: { points } }));
+  }
+  function resetBlock(btn: HTMLButtonElement) {
+    btn.dataset.hp = '3';
+    btn.dataset.ore = rollOre();
+    btn.classList.remove('broken', 'ore-dots', 'ore-coal', 'ore-iron', 'ore-gold', 'ore-redstone', 'ore-diamond');
+    btn.querySelector('.mine-drop')?.remove();
+    btn.setAttribute('aria-label', '敲这块石头');
+  }
+  function initMine() {
+    const grid = document.getElementById('mineGrid');
+    if (!grid || grid.dataset.bound) return;
+    grid.dataset.bound = '1';
+    syncOreCounts();
+    const status = document.getElementById('mineStatus');
+    grid.querySelectorAll<HTMLButtonElement>('.mine-block').forEach((btn) => {
+      resetBlock(btn);
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('broken')) return;
+        btn.classList.remove('shaking'); void btn.offsetWidth; btn.classList.add('shaking');
+        const hp = Number(btn.dataset.hp || '3') - 1;
+        btn.dataset.hp = String(hp);
+        if (hp > 0) {
+          if (status) status.textContent = `咔、咔……还差 ${hp} 下。`;
+          return;
+        }
+        const ore = (btn.dataset.ore || 'coal') as OreKey;
+        const meta = ORE_META[ore];
+        btn.classList.add('broken', 'ore-dots', `ore-${ore}`);
+        const drop = document.createElement('span');
+        drop.className = 'mine-drop drop-pop';
+        drop.innerHTML = `<span class="ore-chip" style="background:${meta.color}"></span><span>${meta.name} +1</span>`;
+        btn.appendChild(drop);
+        btn.setAttribute('aria-label', `已挖出${meta.name}`);
+        const counts = oreCounts();
+        counts[ore] = (counts[ore] || 0) + 1;
+        try { localStorage.setItem('farm-ores', JSON.stringify(counts)); } catch {}
+        syncOreCounts();
+        gainXp(meta.xp);
+        if (status) status.textContent = ore === 'diamond'
+          ? `✨ 挖到钻石了！经验 +${meta.xp}，这块田底下有宝。`
+          : `挖到${meta.name}，经验 +${meta.xp}。`;
+        setTimeout(() => resetBlock(btn), 1600);
+      });
+    });
+    document.getElementById('mineReset')?.addEventListener('click', () => {
+      grid.querySelectorAll<HTMLButtonElement>('.mine-block').forEach(resetBlock);
+      if (status) status.textContent = '换了一条新矿脉，石头都刷新了。';
+    });
+  }
+
+  // ---- 合成：选材料 → 点格摆放 → 与配方逐格比对 ----
+  const MAT_LABEL: Record<string, string> = {
+    plank: '木板', stick: '木棍', coal: '煤炭', iron: '铁锭', diamond: '钻石', redstone: '红石',
+  };
+  const RECIPES: { name: string; icon: string; xp: number; grid: string[] }[] = [
+    { name: '火把', icon: '🔥', xp: 8, grid: ['', '', '', '', 'coal', '', '', 'stick', ''] },
+    { name: '红石火把', icon: '🔴', xp: 10, grid: ['', '', '', '', 'redstone', '', '', 'stick', ''] },
+    { name: '木镐', icon: '⛏️', xp: 12, grid: ['plank', 'plank', 'plank', '', 'stick', '', '', 'stick', ''] },
+    { name: '钻石镐', icon: '💎', xp: 25, grid: ['diamond', 'diamond', 'diamond', '', 'stick', '', '', 'stick', ''] },
+  ];
+  function initCraft() {
+    const grid = document.getElementById('craftGrid');
+    if (!grid || grid.dataset.bound) return;
+    grid.dataset.bound = '1';
+    const cells = [...grid.querySelectorAll<HTMLButtonElement>('.craft-cell')];
+    const palette = [...document.querySelectorAll<HTMLButtonElement>('#matPalette .mat-btn')];
+    const result = document.getElementById('craftResult');
+    const status = document.getElementById('craftStatus');
+    let selected = 'plank';
+    let rewardedFor = '';
+    palette.forEach((b) => b.addEventListener('click', () => {
+      selected = b.dataset.matKey || '';
+      palette.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    function check() {
+      const now = cells.map((c) => c.dataset.mat || '');
+      const hit = RECIPES.find((r) => r.grid.every((m, i) => m === now[i]));
+      if (!result || !status) return;
+      if (hit) {
+        result.classList.add('done');
+        result.innerHTML = `<span class="drop-pop">${hit.icon}</span><span>${hit.name}</span>`;
+        if (rewardedFor !== hit.name) {
+          rewardedFor = hit.name;
+          gainXp(hit.xp);
+          status.textContent = `合成成功：${hit.name}！经验 +${hit.xp}。`;
+        }
+      } else {
+        rewardedFor = '';
+        result.classList.remove('done');
+        result.innerHTML = '<span>？</span><span>成品</span>';
+        status.textContent = now.some(Boolean) ? '还没对上配方，翻翻下面的配方书。' : '照配方摆对，成品就会出现。';
+      }
+    }
+    cells.forEach((cell, i) => cell.addEventListener('click', () => {
+      cell.dataset.mat = selected;
+      cell.className = 'craft-cell' + (selected ? ` mat-${selected}` : '');
+      cell.textContent = selected ? MAT_LABEL[selected] : '';
+      cell.setAttribute('aria-label', `合成格 ${i + 1}，${selected ? MAT_LABEL[selected] : '空'}`);
+      check();
+    }));
+    document.getElementById('craftClear')?.addEventListener('click', () => {
+      cells.forEach((cell, i) => {
+        cell.dataset.mat = '';
+        cell.className = 'craft-cell';
+        cell.textContent = '';
+        cell.setAttribute('aria-label', `合成格 ${i + 1}，空`);
+      });
+      check();
+    });
+  }
+  function initMineCraft() { initMine(); initCraft(); }
+  document.addEventListener('astro:page-load', initMineCraft);
+  initMineCraft();
+</script>

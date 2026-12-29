@@ -1,0 +1,15 @@
+---
+// 田地清单：虚线小路 + 节点，已读的点亮通关星星（Base 全局脚本按 data-read-slug 同步）
+const { posts } = Astro.props;
+---
+<ol class="toc-map">
+  {posts.map((p: any) => (
+    <li data-read-slug={p.id}>
+      <a href={`/post/${p.id}`}>
+        <span class="font-bold">{p.data.title}</span>
+        <span class="level-chip sun read-badge ml-2">★ 已通关</span>
+        <span class="block text-sm muted">{p.data.date.toISOString().slice(0, 10)} · {p.data.category} · {p.data.description}</span>
+      </a>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import MineAndCraft from '../components/MineAndCraft.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const chipKinds = ['', 'sky', 'berry', 'sun'];
+---
+<Base>
+<div class="grid lg:grid-cols-[1fr_300px] gap-6 items-start">
+<section class="space-y-6 min-w-0">
+  <div class="board">
+    <div class="board-title"><span class="flex items-center gap-2"><PixelIcon name="sun" size={22}/> 鹈鹕镇村口告示牌 · 方块农场</span><span>🌸🌾🍂❄️</span></div>
+    <div class="board-body space-y-4">
+      <div class="flex flex-wrap gap-4 items-center">
+        <p class="leading-relaxed flex-1 min-w-[220px]">
+          这里是方块农场世界地图：<strong>每篇文章是一块田</strong>，沿虚线小路一块块读过去。
+          读完一块，节点点亮通关星星，并收获 <strong>1 颗星之果实</strong>；田底下还有矿洞，
+          页面下方能<strong>敲石挖矿</strong>、在工作台<strong>合成火把和镐子</strong>，涨经验升等级。
+        </p>
+        <span class="flex items-center gap-3">
+          <button id="harvestBtn" class="harvest-btn" title="摇一摇果树，收获作物" aria-label="摇一摇果树">🌳</button>
+          <span class="font-black"><span id="dropIcon">🍓</span> 收获 × <span id="harvestCount">00</span>
+          <small class="block font-bold muted" id="dropText">点果树试试手气</small></span>
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span class="font-pixel font-black flex items-center gap-2"><PixelIcon name="stardrop" size={22}/> 收集进度</span>
+        <span class="seg-bar" role="img" aria-label="星之果实收集格">
+          {posts.map((_, i) => <i data-seg-index={i}></i>)}
+        </span>
+        <span class="font-pixel"><span data-read-count>0</span> / {posts.length} 颗 · <span data-read-pct>0%</span></span>
+      </div>
+      <nav class="flex flex-wrap gap-2 text-sm" aria-label="快捷入口">
+        <a class="btn-wood" href="/archives">📂 归档</a>
+        <a class="btn-wood" href="/categories">🌾 分类</a>
+        <a class="btn-wood" href="/tags">🏷️ 标签</a>
+        <a class="btn-wood" href="/about">🧑‍🌾 关于</a>
+        <a class="btn-wood" href="#mine">⛏️ 挖矿</a>
+        <a class="btn-wood" href="#craft">🛠️ 合成</a>
+      </nav>
+    </div>
+  </div>
+
+  <ol class="world-map" aria-label="文章田地地图（最新在最上）">
+    {posts.map((p, i) => {
+      const fieldNo = posts.length - i; // 按发表先后编号：第 1 块田最早
+      return (
+      <li class="level" data-read-slug={p.id}>
+        <span class="level-node" aria-hidden="true">
+          <span class="level-num">{fieldNo}</span>
+          <span class="level-star">★</span>
+        </span>
+        <article class="board level-card">
+          <div class="board-title">
+            <span class="flex items-center gap-2 flex-wrap">
+              <span class={`level-chip ${chipKinds[i % chipKinds.length]}`}>第 {fieldNo} 块田</span>
+              <span>{p.data.category}</span>
+              <span class="level-chip sun read-badge">★ 已通关</span>
+            </span>
+            <time datetime={p.data.date.toISOString().slice(0, 10)}>{p.data.date.toISOString().slice(0, 10)}</time>
+          </div>
+          <div class="board-body">
+            <a href={`/post/${p.id}`} aria-label={p.data.title}>
+              <img class="w-full pixel" src={p.data.cover} alt="" loading="lazy" style="border:3px solid var(--line);box-shadow:5px 5px 0 rgba(74,44,16,.8)"/>
+            </a>
+            <h2 class="text-[1.45rem] leading-snug font-black font-pixel mt-4">
+              <a class="hover:underline" href={`/post/${p.id}`}>{p.data.title}</a>
+            </h2>
+            <p class="muted mt-2 leading-relaxed">{p.data.description}</p>
+            <p class="mt-4 flex flex-wrap gap-2">
+              {p.data.tags.map((t) => <a class="tag-chip" href={`/tags/${t}`}>#{t}</a>)}
+              <a class="tag-chip ml-auto" href={`/post/${p.id}`}>进入这块田 →</a>
+            </p>
+          </div>
+        </article>
+      </li>
+      );
+    })}
+  </ol>
+</section>
+<Sidebar posts={posts}/>
+</div>
+<div class="mt-8">
+  <MineAndCraft/>
+</div>
+<script>
+  // 摇果树小互动：掉作物换 G 金；星之果实只靠读完文章收集，这里摇到只回体力
+  const drops: [string, string, number][] = [
+    ['🍓','草莓',120],['🫐','蓝莓',50],['🎃','南瓜',320],['🌻','向日葵',80],
+    ['🌽','玉米',50],['🍎','苹果',100],['🍒','樱桃',80],['⭐','星之果实',0],
+  ];
+  let n = 0, gold = 1250, energy = 100;
+  function initHarvest() {
+    const btn = document.getElementById('harvestBtn') as HTMLButtonElement | null;
+    if (!btn || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      btn.classList.remove('shaking'); void btn.offsetWidth; btn.classList.add('shaking');
+      const rare = Math.random() < 0.08;
+      const d = rare ? drops[7] : drops[Math.floor(Math.random() * 7)];
+      n++;
+      energy = Math.max(0, energy - 4);
+      let msg = '';
+      if (rare) { energy = Math.min(100, energy + 24); msg = '哇，星之果实香气！体力回复 ⭐（收集要靠读完文章）'; }
+      else { gold += d[2]; msg = `收获${d[1]}，卖出 +${d[2]} G`; }
+      if (energy === 0) { energy = 100; msg = '睡了一觉，体力回满 🌙'; }
+      const set = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('harvestCount', String(n).padStart(2, '0'));
+      set('goldCount', gold.toLocaleString('en-US'));
+      set('dropText', msg);
+      const icon = document.getElementById('dropIcon');
+      if (icon) { icon.textContent = d[0]; icon.classList.remove('drop-pop'); void icon.offsetWidth; icon.classList.add('drop-pop'); }
+      const bar = document.getElementById('energyBar');
+      if (bar) bar.style.width = energy + '%';
+    });
+  }
+  document.addEventListener('astro:page-load', initHarvest);
+  initHarvest();
+</script>
+</Base>

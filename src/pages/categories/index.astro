@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const posts = await getCollection('blog');
+const items = [...new Set(posts.map((p) => p.data.category))];
+const count = (c: string) => posts.filter((p) => p.data.category === c).length;
+---
+<Base title="分类"><div class="board"><div class="board-title"><span>🌾 分类 · 作物区</span><span>🌻</span></div><div class="board-body flex gap-3 flex-wrap">{items.map((c) => <a class="tag-chip" href={`/categories/${c}`}>{c} · {count(c)} 块田</a>)}</div></div></Base>

@@ -1,0 +1,25 @@
+---
+// 工坊装饰：工作台 / 熔炉 / 箱子 / 附魔台，纯 CSS 代码绘制（无官方素材）。
+// 箱子悬停开盖，熔炉火光闪烁，附魔台书本浮动 + 符文上飘。
+const stations = [
+  { cls: 'station-craft', name: '工作台', glyphs: [] as [string, string, string][] },
+  { cls: 'station-furnace', name: '熔炉', glyphs: [] as [string, string, string][] },
+  { cls: 'station-chest', name: '箱子', glyphs: [] as [string, string, string][] },
+  {
+    cls: 'station-enchant', name: '附魔台',
+    glyphs: [['✦', '12%', '8%'], ['✧', '78%', '4%'], ['✦', '58%', '30%']] as [string, string, string][],
+  },
+];
+---
+<div class="station-grid" role="img" aria-label="工坊装饰：工作台、熔炉、箱子、附魔台">
+  {stations.map((s, i) => (
+    <div class="station">
+      <div class={`station-box ${s.cls}`}>
+        {s.glyphs.map(([g, left, top], j) => (
+          <span class="glyph" style={`left:${left};top:${top};animation-delay:${(i + j) * 0.7}s`} aria-hidden="true">{g}</span>
+        ))}
+      </div>
+      <p class="station-name">{s.name}</p>
+    </div>
+  ))}
+</div>
