@@ -1,7 +1,7 @@
 ---
 import { walineConfig } from '../config';
 ---
-<div class="board mt-6"><div class="board-title"><span>💬 评论区</span><span>💬</span></div><div class="board-body"><div id="waline"></div><p class="text-xs opacity-60 mt-2">Waline 复用 comment.nyxel.me；服务端仅允许 blog.nyxel.me，预览域名下接口 403，正式域名或加白名单后可用。</p></div></div>
+<div class="board mt-6"><div class="board-title"><span>💬 评论区</span><span>💬</span></div><div class="board-body"><div id="waline"></div></div></div>
 <script define:vars={{serverURL:walineConfig.serverURL}}>
  import('@waline/client').then(async m=>{await import('@waline/client/style');m.init({el:'#waline',serverURL,lang:'zh-CN',dark:'html.dark',requiredMeta:['nick'],imageUploader:false})}).catch(()=>{document.getElementById('waline').textContent='评论加载受限（域名白名单）'});
 </script>
