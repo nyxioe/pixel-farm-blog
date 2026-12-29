@@ -1,3 +1,6 @@
 name = "pixel-farm-blog"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "dist"
+
+[assets]
+directory = "./dist"
